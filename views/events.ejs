@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+
+<section class="hero" aria-label="Welcome">
+  <div class="slide s1">
+    <div class="slide-content">
+      <p class="eyebrow">Welcome to Eventify</p>
+      <h1>Every great moment begins with a gathering</h1>
+      <p class="lead-text">Discover what's happening and reserve your place in seconds.</p>
+      <a href="#events" class="btn-gold">Browse events</a>
+    </div>
+  </div>
+  <div class="slide s2">
+    <div class="slide-content">
+      <p class="eyebrow">Curated for you</p>
+      <h1>Celebrate, learn and connect with your community</h1>
+      <p class="lead-text">From small meetups to big nights out, find the experiences worth showing up for.</p>
+      <a href="#events" class="btn-gold">See what's on</a>
+    </div>
+  </div>
+  <div class="slide s3">
+    <div class="slide-content">
+      <p class="eyebrow">Your place is waiting</p>
+      <h1>RSVP once, and we'll keep track of the rest</h1>
+      <p class="lead-text">Manage every event you're attending in one elegant place.</p>
+      <% if (user) { %>
+        <a href="/my-events" class="btn-gold">View my events</a>
+      <% } else { %>
+        <a href="/register" class="btn-gold">Create your account</a>
+      <% } %>
+    </div>
+  </div>
+  <button class="arrow prev" aria-label="Previous slide">&#8249;</button>
+  <button class="arrow next" aria-label="Next slide">&#8250;</button>
+  <div class="dots"></div>
+</section>
+
+<h2 id="events" class="mb-3 mt-5">Upcoming events</h2>
+<% if (events.length === 0) { %><p>No events yet.</p><% } %>
+<% events.forEach(e => { %>
+<div class="card mb-3"><div class="card-body">
+  <h5><%= e.title %></h5>
+  <p class="text-muted mb-1"><%= e.date %> · <%= e.location %></p>
+  <p><%= e.description %></p>
+  <% if (user) { %>
+    <% const isGoing = going.includes(e.id); %>
+    <form method="post" action="/events/<%= e.id %>/<%= isGoing ? 'cancel' : 'rsvp' %>" class="d-inline">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-sm <%= isGoing ? 'btn-outline-secondary' : 'btn-primary' %>"><%= isGoing ? 'Cancel RSVP' : 'RSVP' %></button>
+    </form>
+    <% if (user.role === 'admin') { %>
+      <a class="btn btn-sm btn-outline-primary" href="/events/<%= e.id %>/edit">Edit</a>
+      <form method="post" action="/events/<%= e.id %>/delete" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    <% } %>
+  <% } else { %>
+    <a href="/login">Log in to RSVP</a>
+  <% } %>
+</div></div>
+<% }) %>
+
+<script src="/slideshow.js"></script>
+<%- include('partials/footer') %>
